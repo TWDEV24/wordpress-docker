@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # ডাটাবেজ সার্ভিস
+  db:
+    image: mysql:8.0
+    container_name: wp_mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "root@root@2645!@#"  # রুট পাসওয়ার্ড
+      MYSQL_DATABASE: wordpress_db
+      MYSQL_USER: root26                        # আপনার কাস্টম ইউজারনেম
+      MYSQL_PASSWORD: "root@root@2645!@#"      # আপনার কাস্টম পাসওয়ার্ড
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # phpMyAdmin সার্ভিস
+  phpmyadmin:
+    depends_on:
+      - db
+    image: phpmyadmin:latest
+    container_name: wp_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: "root@root@2645!@#"
+
+  # ওয়ার্ডপ্রেস সার্ভিস
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:latest
+    container_name: wp_site
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: root26               # ডাটাবেজের কাস্টম ইউজার
+      WORDPRESS_DB_PASSWORD: "root@root@2645!@#"
+      WORDPRESS_DB_NAME: wordpress_db
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+
+volumes:
+  db_data: {}
